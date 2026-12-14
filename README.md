@@ -115,6 +115,29 @@ For a demo identity, permissions must cover:
 
 For a real deployment, scope permissions to the specific resources and separate Terraform provisioning permissions from runtime remediation permissions. Avoid attaching `AdministratorAccess`.
 
+## CI/CD and Security Scanning
+
+This project uses GitHub Actions for continuous integration.
+
+The workflow automatically runs on pushes and pull requests to the main branch.
+
+It performs:
+- Python syntax validation
+- Python unit tests
+- Terraform formatting checks
+- Terraform initialization and validation
+- Terraform security scanning using Checkov
+
+The pipeline validates code but does not automatically deploy infrastructure to AWS.
+
+## Cost Management
+
+- No EC2 instance is launched.
+- AWS resources are created only for demonstration.
+- Resources are tagged with the project name.
+- Terraform destroy is used to clean up resources after the demo.
+- AWS Pricing Calculator can be used to estimate infrastructure costs.
+
 ## Important behavior / limitations
 
 - The SSH remediation revokes the exact TCP/22 `0.0.0.0/0` permission. If the AWS rule is represented differently (for example, a broader port range), inspect it and adjust the remediation safely.

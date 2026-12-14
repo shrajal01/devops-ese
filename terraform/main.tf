@@ -16,10 +16,6 @@ provider "aws" {
   region = var.aws_region
 }
 
-resource "random_id" "suffix" {
-  byte_length = 4
-}
-
 resource "aws_vpc" "project" {
   cidr_block           = "10.20.0.0/16"
   enable_dns_support   = true
@@ -36,12 +32,12 @@ resource "aws_security_group" "project" {
   description = "Security group used for drift detection demo"
   vpc_id      = aws_vpc.project.id
 
-  # Intentionally no ingress rules. Add a broad SSH rule manually in the
-  # AWS Console to demonstrate drift, then let the Python tool remove it.
+ 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "Allow outbound SSH traffic"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
@@ -52,7 +48,7 @@ resource "aws_security_group" "project" {
 }
 
 resource "aws_s3_bucket" "project" {
-  bucket = "${var.project_name}-${random_id.suffix.hex}"
+  bucket = "${var.project_name}-bucket"
 
   tags = {
     Name    = "${var.project_name}-bucket"
